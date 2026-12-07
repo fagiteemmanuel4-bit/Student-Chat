@@ -26,10 +26,18 @@ core[7]="const S={scr:'welcome',tour:0,mode:'up',agree:false,ob:0,tab:'chats',na
 core[8]="me:{n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[]}};"
 core[11]='S.my=mkfm([],[]);';core.splice(13,4,'S.chats=[]')
 i=core.findIndex(x=>x.startsWith('(function load()'));if(i<0)throw Error('state loader missing')
-core[i]=["(function load(){","  try { const j=JSON.parse(localStorage.getItem(KEY)); if(j) Object.assign(S,j) } catch(e) {}","  S.chats=[]; S.my=mkfm([],[]); S.ads=[]; S.gp=[];","  S.bd={news:[],events:[],lost:[],hostels:[],market:[],tutors:[],scholar:[],polls:[]};","  S.nav=[]; S.reply=null;","  S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[]};","  if(S.dark) document.documentElement.dataset.theme='dark';","})();"].join('\n')
+core[i]=["(function load(){","  try { const j=JSON.parse(localStorage.getItem(KEY)); if(j) Object.assign(S,j) } catch(e) {}","  S.chats=[]; S.my=mkfm([],[]); S.ads=[]; S.gp=[];","  S.bd={news:[],events:[],lost:[],hostels:[],market:[],tutors:[],scholar:[],polls:[]};","  S.nav=[]; S.reply=null;","  S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[],...(S.me&&typeof S.me==='object'?S.me:{})};",
+"  if(typeof S.me.n!=='string')S.me.n='You';",
+"  if(typeof S.me.user!=='string')S.me.user='@you';",
+"  if(!Number.isFinite(Number(S.me.h)))S.me.h=240;",
+"  S.me.fr=Array.isArray(S.me.fr)?S.me.fr:[];","  if(S.dark) document.documentElement.dataset.theme='dark';","})();"].join('\n')
 write('public/legacy/core.js',core.join('\n'))
 
 // Replace fake auth actions with Neon Auth; profile writes go to PostgreSQL.
+
+rep('api/profile.js',"export default async function handler(req, res) {","export default async function handler(req, res) {\n  res.setHeader('Cache-Control', 'private, no-store, max-age=0')")
+rep('api/profile.js',"  } catch (error) {\n    const unauthorized = error.message === 'unauthorized' || String(error.code || '').startsWith('ERR_JWT')","  } catch (error) {\n    console.error('[api/profile] request failed', { name: error?.name || 'Error', code: error?.code || 'unknown' })\n    const unauthorized = error.message === 'unauthorized' || String(error.code || '').startsWith('ERR_JWT')")
+
 re('public/legacy/actions.js',/google:\(\)=>\{[\s\S]*?\},\nauth:\(\)=>\{[\s\S]*?\},\nsel:/,
 "google:async()=>{if(!window.StudentAuth?.googleEnabled)return dlg({title:'Google sign-in is not ready yet',body:'Google OAuth needs the production Client ID and Client Secret before it can be enabled safely.'});try{await window.StudentAuth.signInWithGoogle()}catch(e){dlg({title:'Google sign-in failed',body:e.message||'Please try again.'})}},\nauth:async()=>{const e=$('#em').value.trim(),p=$('#pw').value;if(!(e.includes('@')&&e.lastIndexOf('.')>e.indexOf('@')+1))return dlg({title:'Check your email',body:'Enter a valid email address.'});if(p.length<8)return dlg({title:'Password too short',body:'Use at least 8 characters.'});try{const session=S.mode=='up'?await window.StudentAuth.signUp({email:e,password:p,name:e.split('@')[0]}):await window.StudentAuth.signIn({email:e,password:p});if(!session?.user)return dlg({title:'Check your email',body:'No active session was returned. Please sign in.'});await window.StudentAuth.onSession(session)}catch(err){dlg({title:S.mode=='up'?'Could not create account':'Could not sign in',body:err.message||'Please try again.'})}},\nsel:")
 rep('public/legacy/actions.js',"drive:()=>dlg({title:'Allow Folio to use Drive?',body:'Folio can create and manage only the files it makes. It cannot see anything else.',ok:'Allow',cancel:'Not now',cb:()=>{S.drive=true;vib([10,30,10]);R();toast('Drive connected')}}),","drive:()=>dlg({title:'Google Drive is not connected',body:'Drive integration is not available yet. You can skip this step and continue setting up your account.'}),")
@@ -39,6 +47,69 @@ rep('public/legacy/actions.js',"logout:()=>dlg({title:'Log out?',body:'Your file
 rep('public/legacy/actions.js',"esv:()=>{S.me.n=$('#en').value.trim()||S.me.n;S.me.bio=$('#eb').value.trim();close();vib([10,30,10]);R();toast('Profile updated')},","esv:async()=>{const name=$('#en').value.trim()||S.me.n,bio=$('#eb').value.trim();try{const profile=await window.StudentAuth.saveProfile({full_name:name,username:S.me.user,school:S.me.sc,level:S.me.lv,department:S.me.dp,gender:S.me.g,bio});S.me.n=profile?.full_name||name;S.me.bio=profile?.bio||bio;close();vib([10,30,10]);R();toast('Profile saved')}catch(e){dlg({title:'Could not save profile',body:e.message||'Please try again.'})}},")
 rep('public/legacy/actions.js',"Object.assign(PP,{p7:{n:'Zainab Musa',h:180,sc:'University of Lagos',lv:'100L',dp:'Law',g:'Female',bio:'Debate society.'},p8:{n:'Ife Balogun',h:300,sc:'Covenant University',lv:'300L',dp:'Architecture',g:'Male',bio:'Sketching between classes.'},p10:{n:'Ngozi Obi',h:60,sc:'Obafemi Awolowo University',lv:'ND2',dp:'Nursing',g:'Female',bio:'Night owl.'},p11:{n:'Bayo Alade',h:120,sc:'Lagos State University',lv:'400L',dp:'Accounting',g:'Male',bio:'Past questions collector.'}});",'')
 line('public/legacy/actions.js','ng:',"ng:()=>dlg({title:'Groups are not available yet',body:'Group creation will be enabled when the live group service is connected.'}),")
+
+re('public/legacy/screens.js',/function PF\(id\)\{const p=pers\(id\),me=id=='me',fr=S\.me\.fr\.includes\(id\),g=S\.chats\.filter\(c=>c\.type=='group'&&\(me\|\|c\.mem\.includes\(id\)\)\);/,"function PF(id){const p=pers(id)||{n:'Student',user:'',sc:'',lv:'',dp:'',g:'',bio:'',h:240},me=id=='me',fr=Array.isArray(S.me?.fr)&&S.me.fr.includes(id),g=(Array.isArray(S.chats)?S.chats:[]).filter(c=>c?.type=='group'&&(me||(Array.isArray(c.mem)&&c.mem.includes(id))));")
+rep('public/legacy/screens.js','S.my.files.length',"(Array.isArray(S.my?.files)?S.my.files.length:0)")
+
+
+write('src/lib/auth.js',[
+"import { createInternalNeonAuth } from '@neon/auth'",
+"",
+"const authUrl = import.meta.env.VITE_NEON_AUTH_URL",
+"const neonAuth = authUrl ? createInternalNeonAuth(authUrl) : null",
+"export const authClient = neonAuth?.adapter || null",
+"",
+"function client() {",
+"  if (!authClient) throw new Error('Authentication is not configured.')",
+"  return authClient",
+"}",
+"",
+"export async function getSession() {",
+"  const { data, error } = await client().getSession()",
+"  if (error) throw new Error(error.message || 'Could not check your session.')",
+"  return data || null",
+"}",
+"",
+"export async function signUp({ email, password, name }) {",
+"  const { error } = await client().signUp.email({ email, password, name })",
+"  if (error) throw new Error(error.message || 'Account creation failed.')",
+"  return getSession()",
+"}",
+"",
+"export async function signIn({ email, password }) {",
+"  const { error } = await client().signIn.email({ email, password })",
+"  if (error) throw new Error(error.message || 'Sign in failed.')",
+"  return getSession()",
+"}",
+"",
+"export async function signInWithGoogle() {",
+"  const { error } = await client().signIn.social({ provider: 'google', callbackURL: window.location.origin + '/' })",
+"  if (error) throw new Error(error.message || 'Google sign-in could not start.')",
+"}",
+"",
+"async function profileRequest(method, body) {",
+"  const token = await neonAuth?.getJWTToken()",
+"  if (!token) throw new Error('Your session expired. Please sign in again.')",
+"  const response = await fetch('/api/profile', {",
+"    method,",
+"    cache: 'no-store',",
+"    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },",
+"    ...(body ? { body: JSON.stringify(body) } : {}),",
+"  })",
+"  const payload = await response.json().catch(() => ({}))",
+"  if (!response.ok) throw new Error(payload.error || 'Could not save your profile.')",
+"  return payload.profile || null",
+"}",
+"",
+"export const getProfile = () => profileRequest('GET')",
+"export const saveProfile = profile => profileRequest('POST', profile)",
+"",
+"export async function signOut() {",
+"  const { error } = await client().signOut()",
+"  if (error) throw new Error(error.message || 'Sign out failed.')",
+"}",
+""
+].join('\n'))
 
 // Preserve the original sign-in layout; disable Google until production credentials are supplied.
 rep('public/legacy/screens.js','<button class="btn g" data-a="google" style="margin-bottom:14px;background:var(--sf)">','<button class="btn g" data-a="google" disabled style="margin-bottom:8px;background:var(--sf)">')
@@ -78,11 +149,19 @@ rep('public/legacy/chats.js',"cc:()=>{vib(12);toast('Cache cleared. 38 MB freed'
 write('public/legacy/main.js',[
 "window.StudentAuth.onSession = async session => {",
 "  if (!session?.user) { S.authed=false; S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[]}; S.scr='welcome'; S.nav=[]; R(); return; }",
-"  const user=session.user; let profile=null;",
-"  try { profile=await window.StudentAuth.getProfile(); } catch(error) { console.error('Could not load account profile:',error); dlg({title:'Account connected, profile unavailable',body:'Your sign-in succeeded, but Student Chat could not load your profile. Please try again.'}); return; }",
-"  const fullName=profile?.full_name||user.name||user.email?.split('@')[0]||'Student';",
-"  S.authed=true; S.me={...S.me,n:fullName,user:profile?.username||'@'+fullName.split(' ')[0].toLowerCase(),email:user.email||profile?.email||'',sc:profile?.school||'',lv:profile?.level||'',dp:profile?.department||'',g:profile?.gender||'',bio:profile?.bio||'',img:profile?.avatar_url||user.image||'',fr:[]};",
-"  S.ob=profile?2:0; S.scr=profile?'app':'ob'; S.nav=[]; S.reply=null; save(); R();",
+"  const user=session.user; let profile=null; let profileError=null;",
+"  try { profile=await window.StudentAuth.getProfile(); } catch(error) { profileError=error; console.error('Could not load account profile:',error); }",
+"  const existing=S.me&&typeof S.me==='object'?S.me:{};",
+"  const sameAccount=!!(user.email&&existing.email&&String(user.email).toLowerCase()===String(existing.email).toLowerCase());",
+"  const cached=sameAccount?existing:{};",
+"  const source=profile||cached;",
+"  const fullName=profile?.full_name||cached.n||user.name||user.email?.split('@')[0]||'Student';",
+"  S.authed=true;",
+"  S.me={...cached,n:fullName,user:profile?.username||cached.user||'@'+fullName.split(' ')[0].toLowerCase(),email:user.email||profile?.email||cached.email||'',sc:source?.school||'',lv:source?.level||'',dp:source?.department||'',g:source?.gender||'',bio:source?.bio||'',img:profile?.avatar_url||cached.img||user.image||'',h:Number.isFinite(Number(cached.h))?Number(cached.h):240,fr:Array.isArray(cached.fr)?cached.fr:[]};",
+"  const hasCachedProfile=!!(sameAccount&&cached.n&&cached.n!=='You');",
+"  const hasProfile=!!profile||hasCachedProfile;",
+"  S.ob=hasProfile||profileError?2:0; S.scr=hasProfile||profileError?'app':'ob'; S.nav=[]; S.reply=null; save(); R();",
+"  if(profileError) toast('Your profile is showing saved details where available. Please try refreshing later.');",
 "};",
 "S.scr=window.PAGE||S.scr||'welcome'; R();"
 ].join('\n'))
