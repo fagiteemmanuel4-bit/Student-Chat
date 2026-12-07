@@ -9,8 +9,10 @@ async function authenticatedUser(req) {
   const token = header.startsWith('Bearer ') ? header.slice(7) : ''
   if (!token) throw new Error('unauthorized')
   const { payload } = await jwtVerify(token, jwks)
-  if (!payload.sub || !payload.email) throw new Error('unauthorized')
-  return { id: String(payload.sub), email: String(payload.email) }
+  if (!payload.sub) throw new Error('unauthorized')
+  const [authUser] = await sql`select email from neon_auth."user" where id = ${String(payload.sub)} limit 1`
+  if (!authUser?.email) throw new Error('unauthorized')
+  return { id: String(payload.sub), email: authUser.email }
 }
 
 export default async function handler(req, res) {
