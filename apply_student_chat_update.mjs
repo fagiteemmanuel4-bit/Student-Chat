@@ -143,6 +143,8 @@ rep('public/legacy/campus.js','This file was shared in an earlier session. In th
 rep('public/legacy/campus.js','Demo prices shown are estimates.','Advertising is not available until billing and review are connected.')
 rep('public/legacy/campus.js',"mvdl:()=>{if(MV&&MV.url)dlfile(MV.url,MV.name);else toast('Nothing to download in this demo file')}","mvdl:()=>{if(MV&&MV.url)dlfile(MV.url,MV.name);else toast('This file has no stored download URL')}")
 rep('public/legacy/chats.js',"exp:()=>toast('Export started. We will email you a link.'),","exp:()=>dlg({title:'Export is not available yet',body:'No export was started because the export service is not connected.'}),")
+rep('public/legacy/chats.js',"['p1','p2','p3','p4','p6','p7','p8','p11'].forEach(k=>PP[k].ver=1);",'')
+rep('public/legacy/chats.js',"DISC[1].acc={dept:'Law'};DISC[2].acc={dept:'Nursing',ver:true};DISC[3].acc={uni:'Oduduwa University',ver:true};",'')
 rep('public/legacy/chats.js',"del:()=>dlg({title:'Delete account?',body:'This removes your profile. Files in your Drive stay safe.',ok:'Delete',cancel:'Keep',danger:1,cb:()=>toast('Demo only. Nothing was deleted.')}),","del:()=>dlg({title:'Account deletion is not available yet',body:'Your account has not been deleted. Please contact support for help.'}),")
 rep('public/legacy/chats.js',"cc:()=>{vib(12);toast('Cache cleared. 38 MB freed')}","cc:()=>{vib(12);try{localStorage.removeItem('folio_state_v1')}catch(e){}toast('Local app cache cleared')}")
 
