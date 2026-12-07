@@ -55,7 +55,7 @@ rep('public/legacy/features.js',"S.tips=S.tips||{};S.adHide=S.adHide||{};S.gp=S.
 rep('public/legacy/features.js',"S.ads=S.ads||[{id:1,title:'Oduduwa Bookshop: 20% off textbooks',body:'Show your Folio blue check at the shop.',scope:'My campus',uni:'Oduduwa University',by:'Campus Bookshop',status:'Live',imps:420,taps:31},{id:2,title:'UNILAG Tech Fest 2026',body:'Free entry for verified students. Register now.',scope:'All campuses',uni:'University of Lagos',by:'UNILAG Tech Club',status:'Live',imps:2310,taps:188}];","S.ads=S.ads||[];")
 let feat=read('public/legacy/features.js'),bd=feat.split(/\r?\n/).find(x=>x.startsWith('S.bd='));if(!bd)throw Error('Campus fixture missing')
 write('public/legacy/features.js',feat.replace(bd,"S.bd={news:[],events:[],lost:[],hostels:[],market:[],tutors:[],scholar:[],polls:[]};"))
-re('public/legacy/campus.js',/adgo:\(\)=>\{[\s\S]*?\},\nadtap:/,"adgo:()=>dlg({title:'Campus advertising is not live yet',body:'No advertisement was submitted. The live advertiser review and billing service is not connected.'}),\nadtap:")
+line('public/legacy/campus.js','adgo:',"adgo:()=>dlg({title:'Campus advertising is not live yet',body:'No advertisement was submitted. The live advertiser review and billing service is not connected.'}),")
 rep('public/legacy/calls.js',"urgtest:()=>alarm('Urgent: lecture moved','CSC201 is now in LT1 at 10:00. Bring your ID card.','CS 200L Coursemates · Tomi Adeyemi (Admin)'),","urgtest:()=>dlg({title:'No test announcement is available',body:'This account has no live groups to notify yet.'}),")
 rep('public/legacy/calls.js',"S.contacts=S.contacts||['p1','p2','p6'];","S.contacts=[];")
 let call=read('public/legacy/calls.js').split(/\r?\n/)
