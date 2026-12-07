@@ -10,7 +10,7 @@ rep('src/bridge.jsx',"import RemotePicker from './components/RemotePicker'","imp
 rep('src/bridge.jsx',"export function installBridge() {\n  window.Folio = {",[
 "export function installBridge() {","  window.StudentAuth = {","    googleEnabled: import.meta.env.VITE_GOOGLE_SIGNIN_ENABLED === 'true',","    getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut,","    async restore() {","      const session = await getSession()","      if (typeof window.StudentAuth.onSession === 'function') await window.StudentAuth.onSession(session)","      return session","    },","  }","  window.Folio = {"
 ].join('\n'))
-rep('src/App.jsx',"useEffect(() => { loadLegacy() }, [])","useEffect(() => { loadLegacy().then(() => window.StudentAuth?.restore()).catch(error => console.error('Student Chat startup failed:', error)) }, [])")
+rep('src/App.jsx',"useEffect(() => { loadLegacy() }, [])","useEffect(() => { Promise.resolve(loadLegacy()).then(() => window.StudentAuth?.restore()).catch(error => console.error('Student Chat startup failed:', error)) }, [])")
 rep('src/lib/api.js',"import fallback from '../data/fallback.json'\n",'')
 let api=read('src/lib/api.js'),i=api.indexOf('// Used when the API');if(i<0)throw Error('localList fallback missing')
 write('src/lib/api.js',api.slice(0,i)+"// No bundled demo fallback: only show records returned by the live API.\nexport function localList() { return [] }\n")
