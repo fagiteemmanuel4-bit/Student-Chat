@@ -162,7 +162,12 @@ write('src/lib/chat.js',[
 "export const messages=id=>request('/api/chat?conversationId='+encodeURIComponent(id))",
 "export const start=userId=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'start',userId})})",
 "export const send=(conversationId,message)=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'send',conversationId,message})})",
-"export const markRead=conversationId=>request('/api/chat',{method:'PATCH',body:JSON.stringify({conversationId})})"
+"export const markRead=conversationId=>request('/api/chat',{method:'PATCH',body:JSON.stringify({conversationId})})",
+"export const createGroup=(name,description,memberIds)=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'createGroup',name,description,memberIds})})",
+"export const groupDetails=conversationId=>request('/api/chat?groupId='+encodeURIComponent(conversationId))",
+"export const addGroupMembers=(conversationId,memberIds)=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'addGroupMembers',conversationId,memberIds})})",
+"export const renameGroup=(conversationId,name)=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'renameGroup',conversationId,name})})",
+"export const leaveGroup=conversationId=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'leaveGroup',conversationId})})"
 ].join('\n'))
 
 write('public/legacy/main.js',[
@@ -185,6 +190,6 @@ write('public/legacy/main.js',[
 ].join('\n'))
 fs.appendFileSync('public/legacy/main.js','\n'+read('chat-runtime.js'))
 write('README.md',[
-"# Folio (React + Vite + Neon)","","## Setup","1. Install dependencies with npm install.","2. Configure DATABASE_URL, VITE_NEON_AUTH_URL and NEON_AUTH_JWKS_URL using .env.example.","3. Run npm run db:setup to create the school and option tables.","4. Run npx vercel dev to serve the Vite app and API routes together.","","## Authentication","- Neon Managed Better Auth handles email/password sign-up, sign-in, sessions and sign-out.","- Student profile details are stored in the profiles table through the authenticated /api/profile route.","- Google sign-in stays disabled until production Google OAuth credentials are configured in Neon Auth.","- Keep database credentials server-side.","","## Current scope","The original Folio interface and styling are retained. Seeded sample students, chats, messages, files, campus feed entries, ads and status items are removed. Direct student messaging is backed by Neon. The live directory includes all non-banned registered accounts and labels email verification status. Messages persist in PostgreSQL; the client polls for new messages and shows in-app notifications while signed in. Group messaging, campus posting, Google Drive, advertising and emergency alerts remain unavailable until their production backends are connected."
+"# Folio (React + Vite + Neon)","","## Setup","1. Install dependencies with npm install.","2. Configure DATABASE_URL, VITE_NEON_AUTH_URL and NEON_AUTH_JWKS_URL using .env.example.","3. Run npm run db:setup to create the school and option tables.","4. Run npx vercel dev to serve the Vite app and API routes together.","","## Authentication","- Neon Managed Better Auth handles email/password sign-up, sign-in, sessions and sign-out.","- Student profile details are stored in the profiles table through the authenticated /api/profile route.","- Google sign-in stays disabled until production Google OAuth credentials are configured in Neon Auth.","- Keep database credentials server-side.","","## Current scope","The original Folio interface and styling are retained. Seeded sample students, chats, messages, files, campus feed entries, ads and status items are removed. Direct student messaging is backed by Neon. The live directory includes all non-banned registered accounts and labels email verification status. Messages persist in PostgreSQL; the client polls for new messages and shows in-app notifications while signed in. Group messaging is backed by Neon with private membership, admin controls, persistent messages and live polling. Campus posting, Google Drive, advertising and emergency alerts remain unavailable until their production backends are connected."
 ].join('\n'))
 console.log('Neon Auth patch applied.')
