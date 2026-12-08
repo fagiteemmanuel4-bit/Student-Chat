@@ -8,7 +8,16 @@ const line=(f,prefix,value)=>{const a=read(f).split(/\r?\n/),i=a.findIndex(x=>x.
 const pkg=JSON.parse(read('package.json'));pkg.dependencies=pkg.dependencies||{};pkg.dependencies['@neon/auth']='^0.8.2';pkg.dependencies.jose='^6.3.0';write('package.json',JSON.stringify(pkg,null,2)+'\n')
 rep('src/bridge.jsx',"import RemotePicker from './components/RemotePicker'","import RemotePicker from './components/RemotePicker'\nimport { getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut } from './lib/auth'")
 rep('src/bridge.jsx',"export function installBridge() {\n  window.Folio = {",[
-"export function installBridge() {","  window.StudentAuth = {","    googleEnabled: import.meta.env.VITE_GOOGLE_SIGNIN_ENABLED === 'true',","    getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut,","    async restore() {","      const session = await getSession()","      if (typeof window.StudentAuth.onSession === 'function') await window.StudentAuth.onSession(session)","      return session","    },","  }","  window.Folio = {"
+"export function installBridge() {","  window.StudentAuth = {","    googleEnabled: import.meta.env.VITE_GOOGLE_SIGNIN_ENABLED === 'true',","    getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut,",
+"    async onSession(session) {",
+"      if (!session) return null",
+"      const profile = await getProfile()",
+"      if (profile && typeof S !== 'undefined') {",
+"        Object.assign(S.me, { n: profile.full_name || S.me.n, user: profile.username || S.me.user, email: profile.email || '', sc: profile.school || '', lv: profile.level || '', dp: profile.department || '', g: profile.gender || '', bio: profile.bio || '', studentId: profile.student_id || '' })",
+"        if (typeof R === 'function') R()",
+"      }",
+"      return profile",
+"    },"    async restore() {","      const session = await getSession()","      if (typeof window.StudentAuth.onSession === 'function') await window.StudentAuth.onSession(session)","      return session","    },","  }","  window.Folio = {"
 ].join('\n'))
 rep('src/App.jsx',"useEffect(() => { loadLegacy() }, [])","useEffect(() => { Promise.resolve(loadLegacy()).then(() => window.StudentAuth?.restore()).catch(error => console.error('Student Chat startup failed:', error)) }, [])")
 rep('src/lib/api.js',"import fallback from '../data/fallback.json'\n",'')
