@@ -37,7 +37,7 @@ export default async function handler(req, res) {
         returning user_id, student_id, full_name, username, email, school, level, department, gender, bio, avatar_url, created_at
       `
       return res.status(200).json({ profile: { ...profile, email_verified: user.email_verified,
-        created_at: profile?.created_at || user.auth_created_at } })
+        created_at: profile?.created_at || user.auth_created_at, joined_at: user.auth_created_at || profile?.created_at } })
     }
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {})
     const fullName = String(body.full_name || '').trim().slice(0, 120)
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
       returning user_id, student_id, full_name, username, email, school, level, department, gender, bio, avatar_url, created_at
     `
     return res.status(200).json({ profile: { ...saved, email_verified: user.email_verified,
-      created_at: saved?.created_at || user.auth_created_at } })
+      created_at: saved?.created_at || user.auth_created_at, joined_at: user.auth_created_at || saved?.created_at } })
   } catch (error) {
     const unauthorized = error.message === 'unauthorized' || String(error.code || '').startsWith('ERR_JWT')
     if (!unauthorized) console.error('[api/profile]', error?.code || error?.name || 'error')
