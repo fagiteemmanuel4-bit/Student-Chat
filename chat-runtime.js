@@ -26,6 +26,14 @@ const unavailable=feature=>()=>dlg({title:feature+' is not connected',body:'This
 A.sim=()=>{};
 A.find=()=>openDirectory();
 A.nct=()=>openDirectory();
+A.addc=unavailable('Contacts service');
+A.jd=unavailable('Public group discovery');
+A.ttsim=unavailable('Shared timetable updates');
+A.bpost=unavailable('Campus board posting');
+A.bact=unavailable('Campus board interactions');
+A.adgo=unavailable('Campus advertising');
+A.adtap=unavailable('Sponsored ad links');
+A.sos=unavailable('Emergency alert service');
 A.ng=()=>openGroupCreator();
 A.frnd=unavailable('Friend requests');A.gacc=unavailable('Saved group permissions');A.gaccp=unavailable('Saved group permissions');A.rulesp=unavailable('Saved group rules');A.radd=unavailable('Saved group rules');A.rrow=unavailable('Saved group rules');
 A.call=unavailable('Voice and video calling');
