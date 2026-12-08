@@ -2,9 +2,9 @@ name: Extract archived frontend source
 on:
   push:
     branches:
-      - main
-    paths:
-      - ".github/workflows/extract-frontend-source.yml"
+      - fix/student-identities-and-live-data
+    paths-ignore:
+      - "_source_inspection/**"
   workflow_dispatch:
 permissions:
   contents: write
