@@ -157,7 +157,7 @@ rep('src/bridge.jsx',"window.StudentAuth = {","window.StudentChat = StudentChatA
 write('src/lib/chat.js',[
 "import { getAuthToken } from './auth'",
 "async function request(url, options={}) { const token=await getAuthToken(); if(!token) throw new Error('Please sign in again.'); const response=await fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}}); const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.error||'Messaging request failed.'); return data }",
-"export const directory=q=>request('/api/directory?q='+encodeURIComponent(q||''))",
+"export const directory=(q,by='all')=>request('/api/directory?q='+encodeURIComponent(q||'')+'&by='+encodeURIComponent(by||'all'))",
 "export const conversations=()=>request('/api/chat')",
 "export const messages=id=>request('/api/chat?conversationId='+encodeURIComponent(id))",
 "export const start=userId=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'start',userId})})",
