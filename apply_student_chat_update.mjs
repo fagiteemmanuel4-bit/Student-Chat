@@ -205,8 +205,8 @@ console.log('Neon Auth patch applied.')
 
 
  // Identity, fake-state and unsupported-feature cleanup.
-line('public/legacy/calls.js','Object.entries(PP).forEach', '// Public IDs come from the authenticated Neon profile.')
-line('public/legacy/calls.js','if(!S.me.sid)', "S.me.sid='';")
+line('public/legacy/actions.js','Object.entries(PP).forEach', '// Public IDs come from the authenticated Neon profile.')
+line('public/legacy/actions.js','if(!S.me.sid)', "S.me.sid='';")
 rep('public/legacy/calls.js',"Search any student, at any university, by Student ID (like FOL-2041-A) or email address.","Search registered students by their permanent Student ID (STU-000001) or email address.")
 rep('public/legacy/screens.js',"<div class=\"st\"><div><b>\${me?0:42}</b><span class=\"mut\">Followers</span></div><div><b>\${me?0:18}</b><span class=\"mut\">Following</span></div><div><b>\${me?S.my.files.length:7}</b><span class=\"mut\">Files shared</span></div></div>","<div class=\"st\"><div><b>\${p.sid||p.studentId||'Not assigned'}</b><span class=\"mut\">Student ID</span></div><div><b>\${p.email_verified?'Verified':'Not verified'}</b><span class=\"mut\">Email status</span></div><div><b>\${p.joined||'Not available'}</b><span class=\"mut\">Member since</span></div></div>")
 rep('public/legacy/screens.js',"...(me&&!gv('shsid')?[]:[['Student ID',p.sid||'-','shield','#0A84FF']]),","")
