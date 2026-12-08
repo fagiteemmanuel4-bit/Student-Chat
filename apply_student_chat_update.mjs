@@ -35,7 +35,8 @@ core[7]="const S={scr:'welcome',tour:0,mode:'up',agree:false,ob:0,tab:'chats',na
 core[8]="me:{n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[]}};"
 core[11]='S.my=mkfm([],[]);';core.splice(13,4,'S.chats=[]')
 i=core.findIndex(x=>x.startsWith('(function load()'));if(i<0)throw Error('state loader missing')
-core[i]=["(function load(){","  try { const j=JSON.parse(localStorage.getItem(KEY)); if(j) Object.assign(S,j) } catch(e) {}","  S.chats=[]; S.my=mkfm([],[]); S.ads=[]; S.gp=[];","  S.bd={news:[],events:[],lost:[],hostels:[],market:[],tutors:[],scholar:[],polls:[]};","  S.nav=[]; S.reply=null;","  S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[],...(S.me&&typeof S.me==='object'?S.me:{})};",
+core[i]=["(function load(){","  try { const j=JSON.parse(localStorage.getItem(KEY)); if(j) Object.assign(S,j) } catch(e) {}","  S.chats=[]; S.my=mkfm([],[]); S.ads=[]; S.gp=[]; S.contacts=[]; S.status={mine:[],seen:{},others:{}}; S.drive=false;",
+"  S.tt={my:[],link:null,lead:15,seen:{}};","  S.bd={news:[],events:[],lost:[],hostels:[],market:[],tutors:[],scholar:[],polls:[]};","  S.nav=[]; S.reply=null;","  S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[],...(S.me&&typeof S.me==='object'?S.me:{})};",
 "  if(typeof S.me.n!=='string')S.me.n='You';",
 "  if(typeof S.me.user!=='string')S.me.user='@you';",
 "  if(!Number.isFinite(Number(S.me.h)))S.me.h=240;",
@@ -205,6 +206,7 @@ console.log('Neon Auth patch applied.')
  // Identity, fake-state and unsupported-feature cleanup.
 line('public/legacy/actions.js','Object.entries(PP).forEach', '// Public IDs come from the authenticated Neon profile.')
 line('public/legacy/actions.js','if(!S.me.sid)', "S.me.sid='';")
+line('public/legacy/calls.js','const DISC=', 'const DISC=[];')
 rep('public/legacy/calls.js',"Search any student, at any university, by Student ID (like FOL-2041-A) or email address.","Search registered students by their permanent Student ID (STU-000001) or email address.")
 rep('public/legacy/screens.js',"<div class=\"st\"><div><b>\${me?0:42}</b><span class=\"mut\">Followers</span></div><div><b>\${me?0:18}</b><span class=\"mut\">Following</span></div><div><b>\${me?(Array.isArray(S.my?.files)?S.my.files.length:0):7}</b><span class=\"mut\">Files shared</span></div></div>","<div class=\"st\"><div><b>\${p.sid||p.studentId||'Not assigned'}</b><span class=\"mut\">Student ID</span></div><div><b>\${p.email_verified?'Verified':'Not verified'}</b><span class=\"mut\">Email status</span></div><div><b>\${p.joined||'Not available'}</b><span class=\"mut\">Member since</span></div></div>")
 rep('public/legacy/screens.js',"...(me&&!gv('shsid')?[]:[['Student ID',p.sid||'-','shield','#0A84FF']]),","")
