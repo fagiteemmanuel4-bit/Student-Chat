@@ -203,10 +203,23 @@ write('README.md',[
 ].join('\n'))
 console.log('Neon Auth patch applied.')
 
-for (const sourceFile of ['public/legacy/core.js','public/legacy/screens.js','public/legacy/actions.js','public/legacy/features.js','public/legacy/campus.js']) {
-  if (fs.existsSync(path.join(process.cwd(), sourceFile))) {
-    console.log('SOURCE_DUMP_BEGIN:' + sourceFile);
-    console.log(read(sourceFile));
-    console.log('SOURCE_DUMP_END:' + sourceFile);
-  }
+
+ // Identity, fake-state and unsupported-feature cleanup.
+line('public/legacy/calls.js','Object.entries(PP).forEach', '// Public IDs come from the authenticated Neon profile.')
+line('public/legacy/calls.js','if(!S.me.sid)', "S.me.sid='';")
+rep('public/legacy/calls.js',"Search any student, at any university, by Student ID (like FOL-2041-A) or email address.","Search registered students by their permanent Student ID (STU-000001) or email address.")
+rep('public/legacy/screens.js',"<div class=\"st\"><div><b>\${me?0:42}</b><span class=\"mut\">Followers</span></div><div><b>\${me?0:18}</b><span class=\"mut\">Following</span></div><div><b>\${me?S.my.files.length:7}</b><span class=\"mut\">Files shared</span></div></div>","<div class=\"st\"><div><b>\${p.sid||p.studentId||'Not assigned'}</b><span class=\"mut\">Student ID</span></div><div><b>\${p.email_verified?'Verified':'Not verified'}</b><span class=\"mut\">Email status</span></div><div><b>\${p.joined||'Not available'}</b><span class=\"mut\">Member since</span></div></div>")
+rep('public/legacy/screens.js',"...(me&&!gv('shsid')?[]:[['Student ID',p.sid||'-','shield','#0A84FF']]),","")
+rep('public/legacy/screens.js',"['Joined',p.joined||'Sep 2026','clock','#30C06A'],['Verification',p.ver?'Verified':'Not verified','shield',p.ver?'#0A84FF':'#8E8E93']","['Email verification',p.email_verified?'Verified':'Not verified','shield',p.email_verified?'#0A84FF':'#8E8E93']")
+rep('public/legacy/screens.js','<div class=\"li\">\${p.bio}</div>',"<div class=\"li\">\${p.bio||'No bio added yet.'}</div>")
+rep('public/legacy/screens.js',"<button data-a=\"frnd\" data-v=\"\${id}\" style=\"\${fr?'color:var(--gr)':''}\">\${ic(fr?'check':'uplus')}\${fr?'Friends':'Add friend'}</button><button data-a=\"call\" data-v=\"\${id}\">\${ic('phone')}Call</button>","<span class=\"mut\" style=\"font-size:12px\">Friend requests and calls are not connected yet.</span>")
+rep('public/legacy/screens.js',"<button data-a=\"call\" data-v=\"\${c.id}\" data-w=\"v\" aria-label=\"Video call\">\${ic('video',24)}</button><button data-a=\"call\" data-v=\"\${c.id}\" aria-label=\"Voice call\">\${ic('phone',22)}</button>","")
+rep('public/legacy/screens.js',"['Every class file, one shelf.','Notes, slides and recordings live in your own Google Drive.'],['Your course, one link away.','Create a group, share the invite and chat with coursemates.'],['Safe by design.','Only admins and approved students can edit group files.']","['Meet your campus community.','Find registered students at your institution.'],['Find your people.','Start a real conversation with another student.'],['Your student space.','Your profile and conversations use your registered account.']")
+rep('public/legacy/screens.js',"['Connect Google Drive','Your files stay in your Drive. Folio only sees files it creates.']","['Google Drive is not connected','File syncing will be available after a real Drive integration is configured.']")
+const chatsSource = read('public/legacy/chats.js')
+const fakeMeetingStart = chatsSource.indexOf(\"setTimeout(()=>{if(S.scr!='app'||sessionStorage.getItem('folio_meet'))return;\")
+if (fakeMeetingStart >= 0) {
+  const fakeMeetingEnd = chatsSource.indexOf('},22000);', fakeMeetingStart)
+  if (fakeMeetingEnd < 0) throw Error('Could not isolate the simulated welcome meeting')
+  write('public/legacy/chats.js', chatsSource.slice(0,fakeMeetingStart) + chatsSource.slice(fakeMeetingEnd + '},22000);'.length))
 }
