@@ -17,7 +17,7 @@ rep('src/bridge.jsx',"export function installBridge() {\n  window.Folio = {",[
 "        if (typeof R === 'function') R()",
 "      }",
 "      return profile",
-"    },"    async restore() {","      const session = await getSession()","      if (typeof window.StudentAuth.onSession === 'function') await window.StudentAuth.onSession(session)","      return session","    },","  }","  window.Folio = {"
+"    },", "    async restore() {","      const session = await getSession()","      if (typeof window.StudentAuth.onSession === 'function') await window.StudentAuth.onSession(session)","      return session","    },","  }","  window.Folio = {"
 ].join('\n'))
 rep('src/App.jsx',"useEffect(() => { loadLegacy() }, [])","useEffect(() => { Promise.resolve(loadLegacy()).then(() => window.StudentAuth?.restore()).catch(error => console.error('Student Chat startup failed:', error)) }, [])")
 rep('src/lib/api.js',"import fallback from '../data/fallback.json'\n",'')
