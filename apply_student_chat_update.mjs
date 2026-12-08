@@ -103,6 +103,7 @@ write('src/lib/auth.js',[
 "",
 "export const getProfile = () => profileRequest('GET')",
 "export const saveProfile = profile => profileRequest('POST', profile)",
+"export const getAuthToken = () => neonAuth?.getJWTToken() || null",
 "",
 "export async function signOut() {",
 "  const { error } = await client().signOut()",
@@ -151,6 +152,19 @@ rep('public/legacy/actions.js',"az:()=>{close();const c=chat(cur().id);c.mem.sor
 rep('public/legacy/chats.js',"del:()=>dlg({title:'Delete account?',body:'This removes your profile. Files in your Drive stay safe.',ok:'Delete',cancel:'Keep',danger:1,cb:()=>toast('Demo only. Nothing was deleted.')}),","del:()=>dlg({title:'Account deletion is not available yet',body:'Your account has not been deleted. Please contact support for help.'}),")
 rep('public/legacy/chats.js',"cc:()=>{vib(12);toast('Cache cleared. 38 MB freed')}","cc:()=>{vib(12);try{localStorage.removeItem('folio_state_v1')}catch(e){}toast('Local app cache cleared')}")
 
+rep('src/bridge.jsx',"import { getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut } from './lib/auth'","import { getSession, getProfile, saveProfile, signIn, signUp, signInWithGoogle, signOut } from './lib/auth'\nimport * as StudentChatApi from './lib/chat'")
+rep('src/bridge.jsx',"window.StudentAuth = {","window.StudentChat = StudentChatApi;\n  window.StudentAuth = {")
+write('src/lib/chat.js',[
+"import { getAuthToken } from './auth'",
+"async function request(url, options={}) { const token=await getAuthToken(); if(!token) throw new Error('Please sign in again.'); const response=await fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}}); const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.error||'Messaging request failed.'); return data }",
+"export const directory=q=>request('/api/directory?q='+encodeURIComponent(q||''))",
+"export const conversations=()=>request('/api/chat')",
+"export const messages=id=>request('/api/chat?conversationId='+encodeURIComponent(id))",
+"export const start=userId=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'start',userId})})",
+"export const send=(conversationId,message)=>request('/api/chat',{method:'POST',body:JSON.stringify({action:'send',conversationId,message})})",
+"export const markRead=conversationId=>request('/api/chat',{method:'PATCH',body:JSON.stringify({conversationId})})"
+].join('\n'))
+
 write('public/legacy/main.js',[
 "window.StudentAuth.onSession = async session => {",
 "  if (!session?.user) { S.authed=false; S.me={n:'You',user:'@you',sc:'',lv:'',dp:'',g:'',bio:'',h:240,email:'',joined:'',fr:[]}; S.scr='welcome'; S.nav=[]; R(); return; }",
@@ -169,7 +183,8 @@ write('public/legacy/main.js',[
 "};",
 "S.scr=window.PAGE||S.scr||'welcome'; R();"
 ].join('\n'))
+fs.appendFileSync('public/legacy/main.js','\n'+read('chat-runtime.js'))
 write('README.md',[
-"# Folio (React + Vite + Neon)","","## Setup","1. Install dependencies with npm install.","2. Configure DATABASE_URL, VITE_NEON_AUTH_URL and NEON_AUTH_JWKS_URL using .env.example.","3. Run npm run db:setup to create the school and option tables.","4. Run npx vercel dev to serve the Vite app and API routes together.","","## Authentication","- Neon Managed Better Auth handles email/password sign-up, sign-in, sessions and sign-out.","- Student profile details are stored in the profiles table through the authenticated /api/profile route.","- Google sign-in stays disabled until production Google OAuth credentials are configured in Neon Auth.","- Keep database credentials server-side.","","## Current scope","The original Folio interface and styling are retained. Seeded sample students, chats, messages, files, campus feed entries, ads and status items are removed. Chat messaging, group creation, campus posting, Google Drive, advertising and emergency alerts are not presented as working services until their production backends are connected."
+"# Folio (React + Vite + Neon)","","## Setup","1. Install dependencies with npm install.","2. Configure DATABASE_URL, VITE_NEON_AUTH_URL and NEON_AUTH_JWKS_URL using .env.example.","3. Run npm run db:setup to create the school and option tables.","4. Run npx vercel dev to serve the Vite app and API routes together.","","## Authentication","- Neon Managed Better Auth handles email/password sign-up, sign-in, sessions and sign-out.","- Student profile details are stored in the profiles table through the authenticated /api/profile route.","- Google sign-in stays disabled until production Google OAuth credentials are configured in Neon Auth.","- Keep database credentials server-side.","","## Current scope","The original Folio interface and styling are retained. Seeded sample students, chats, messages, files, campus feed entries, ads and status items are removed. Direct student messaging is backed by Neon. The live directory includes all non-banned registered accounts and labels email verification status. Messages persist in PostgreSQL; the client polls for new messages and shows in-app notifications while signed in. Group messaging, campus posting, Google Drive, advertising and emergency alerts remain unavailable until their production backends are connected."
 ].join('\n'))
 console.log('Neon Auth patch applied.')
