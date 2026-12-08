@@ -217,7 +217,7 @@ rep('public/legacy/screens.js',"<button data-a=\"call\" data-v=\"\${c.id}\" data
 rep('public/legacy/screens.js',"['Every class file, one shelf.','Notes, slides and recordings live in your own Google Drive.'],['Your course, one link away.','Create a group, share the invite and chat with coursemates.'],['Safe by design.','Only admins and approved students can edit group files.']","['Meet your campus community.','Find registered students at your institution.'],['Find your people.','Start a real conversation with another student.'],['Your student space.','Your profile and conversations use your registered account.']")
 rep('public/legacy/screens.js',"['Connect Google Drive','Your files stay in your Drive. Folio only sees files it creates.']","['Google Drive is not connected','File syncing will be available after a real Drive integration is configured.']")
 const chatsSource = read('public/legacy/chats.js')
-const fakeMeetingStart = chatsSource.indexOf(\"setTimeout(()=>{if(S.scr!='app'||sessionStorage.getItem('folio_meet'))return;\")
+const fakeMeetingStart = chatsSource.indexOf(`setTimeout(()=>{if(S.scr!='app'||sessionStorage.getItem('folio_meet'))return;`)
 if (fakeMeetingStart >= 0) {
   const fakeMeetingEnd = chatsSource.indexOf('},22000);', fakeMeetingStart)
   if (fakeMeetingEnd < 0) throw Error('Could not isolate the simulated welcome meeting')
